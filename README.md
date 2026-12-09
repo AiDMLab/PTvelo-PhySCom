@@ -15,8 +15,7 @@ PTvelo-PhySCom/
 ├── README.md
 ├── requirements.txt
 ├── data/
-│   ├── pancreas_preprocessed.h5ad
-│   └── README.md
+│   └── pancreas_preprocessed.h5ad
 ├── resources/
 │   └── human_lr_database_CellChatDB.csv
 ├── scripts/
@@ -45,9 +44,7 @@ python -m pip install -r requirements.txt
 
 `data/pancreas_preprocessed.h5ad` is an existing prepared mouse pancreatic endocrinogenesis dataset with **3,696 cells and 2,000 genes**, copied unchanged. It contains cell labels in `obs['clusters']`, embeddings, expression layers and the gene-indexed TF prior in `varm['TFs_id']`.
 
-The public biological dataset is attributed to Bastidas-Ponce et al. (2019); see the [official scVelo dataset description](https://scvelo.readthedocs.io/en/stable/scvelo.datasets.pancreas.html). The bundled object is the project's prepared input, with its own checksum and field description in [data/README.md](data/README.md).
-
-This is the **only bundled expression dataset**. It is an example for PTvelo and contains no spatial coordinates. PhySCom requires a separate spatial input supplied by the user. The human LR CSV is a reference database, not a second expression dataset, and must not be paired with mouse data without an appropriate species-specific mapping.
+The public biological dataset is attributed to Bastidas-Ponce et al. (2019); see the [official scVelo dataset description](https://scvelo.readthedocs.io/en/stable/scvelo.datasets.pancreas.html). 
 
 ## PTvelo example
 
@@ -96,5 +93,3 @@ python scripts/run_physcom.py \
   --seed 42 \
   --device cpu
 ```
-
-The original final cell-edge score is `Alpha × COSG_L × COSG_R`. Scores and attention weights are computational quantities, not calibrated probabilities of biological communication. An empty edge table can occur when no pair passes the original screening thresholds.
