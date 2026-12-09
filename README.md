@@ -13,11 +13,7 @@ This compact source release contains the two main models, portable command-line 
 ```text
 PTvelo-PhySCom/
 ├── README.md
-├── README_zh-CN.md
 ├── requirements.txt
-├── SHA256SUMS
-├── PROVENANCE.json
-├── THIRD_PARTY_NOTICES.md
 ├── data/
 │   ├── pancreas_preprocessed.h5ad
 │   └── README.md
@@ -27,8 +23,8 @@ PTvelo-PhySCom/
 │   ├── run_ptvelo.py
 │   └── run_physcom.py
 ├── src/
-│   ├── ptvelo/       # Original model and portable workflow
-│   └── physcom/      # Original model, feature encoders and portable workflow
+│   ├── ptvelo/       
+│   └── physcom/    
 └── docs/
     └── IMPLEMENTATION_NOTES.md
 ```
@@ -44,8 +40,6 @@ conda create -n ptvelo-physcom python=3.10
 conda activate ptvelo-physcom
 python -m pip install -r requirements.txt
 ```
-
-CPU and CUDA devices are exposed by the CLI. CUDA also requires a compatible PyTorch installation and GPU driver. No dependency installation, model training, inference or end-to-end test was performed as part of preparing this package. Dependency pins are supplied as a reference configuration, without a claim of a newly validated environment.
 
 ## Included example dataset
 
@@ -73,17 +67,6 @@ python scripts/run_ptvelo.py \
 ```
 
 Phase 1 freezes the fate field parameters and trains the remaining parameters. Phase 2 trains both parameter groups with separate learning rates. The adapter uses the original input `X` by default; the core model applies `log1p` and per-gene maximum scaling internally. An alternative expression layer can be selected explicitly with `--expression-layer LAYER_NAME`.
-
-Expected output files, if the command completes:
-
-| File | Meaning |
-| --- | --- |
-| `model.pt` | Model state, cell/gene identities and normalization information |
-| `history.csv` | Training history for both phases |
-| `pseudotime.csv` | Raw inferred pseudotime for each cell |
-| `results.h5ad` | Input with inferred pseudotime, velocity and identity embedding |
-| `run_metadata.json` | Configuration, input/model hashes and package versions |
-| `SUCCESS` | Created by the adapter after all outputs are written |
 
 The principal result fields are `obs['ptvelo_time_raw']`, `layers['ptvelo_velocity_raw']`, `layers['ptvelo_expression_normalized']` and `obsm['X_ptvelo_identity']`. Pseudotime is not flipped using known cell labels. The exported velocity is on the `log1p(selected expression)` scale, with global clipping at the 99th percentile of absolute velocity; it is not the untruncated derivative in normalized expression space.
 
@@ -114,27 +97,4 @@ python scripts/run_physcom.py \
   --device cpu
 ```
 
-The workflow constructs diffusion and coexpression features, trains the original attention model, computes COSG weights, and exports:
-
-| File | Meaning |
-| --- | --- |
-| `cell_edges.csv` | Selected sender–receiver cell edges with attention and final scores |
-| `type_edges.csv` | Mean score and retained edge count for each LR/type combination |
-| `lr_ranking.csv` | Original screening-based LR ranking |
-| `loss.csv` | Training loss |
-| `state_dict.pt` | Model weights |
-| `metadata.json` | Configuration, checksums, versions and implementation notes |
-
 The original final cell-edge score is `Alpha × COSG_L × COSG_R`. Scores and attention weights are computational quantities, not calibrated probabilities of biological communication. An empty edge table can occur when no pair passes the original screening thresholds.
-
-## Scope and implementation details
-
-The release contains core models and one example input. It does not contain CASMAE, full benchmark suites, patient-specific OSCC analyses, integrative analyses, figure-generation pipelines or pretrained checkpoints. Running the examples is not a claim of reproducing all manuscript figures or benchmark values.
-
-Several details of the historical implementations affect interpretation, including diagnostic-only PTvelo losses and PhySCom screening based on an untrained output head. These behaviors were retained during organization and are described in [Implementation notes](docs/IMPLEMENTATION_NOTES.md).
-
-## Attribution and licensing
-
-Please cite the associated PTvelo–PhySCom manuscript when using these methods, along with the original dataset and database publications. Publication details for the method should be added when the manuscript is accepted.
-
-This preparation does not assign a new open-source license to the authors' source code. A repository license remains to be selected by the copyright holders. Third-party data and reference resources retain their original terms; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). `PROVENANCE.json` and `SHA256SUMS` identify the exact packaged inputs and core sources.
